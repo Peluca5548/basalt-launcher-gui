@@ -18,3 +18,4 @@ Un `.bat` con interfaz gráfica en PowerShell (Windows Forms) para configurar y 
 * Puedes copiar el comando generado si quieres correrlo por tu cuenta.
 
 * Aun en construcción, de seguro me faltan agregar mas opciones que aun no conozco.
+* Próximamente perfiles
