@@ -3,6 +3,8 @@ Un launcher gui para Basalt con BATCH, VBScript y PowerShell con Windows Forms
 
 Un `.bat` con interfaz gráfica en PowerShell (Windows Forms) para configurar y abrir el servidor de Basalt sin escribir el comando a mano cada vez.
 
+<img width="686" height="658" alt="Sin título" src="https://github.com/user-attachments/assets/15ce90e8-cdc2-4e4f-9995-21d9523ba7ef" />
+
 ## ¿Cómo se usa?
 
 1. Pon `Basalt_Launcher.bat` donde quieras.
