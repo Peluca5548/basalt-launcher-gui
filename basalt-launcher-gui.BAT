@@ -79,7 +79,7 @@ function Find-DefaultModel {
 # SECCION 3: CONSTRUCCION DE LA VENTANA PRINCIPAL Y ESTILOS VISUALES
 # ============================================================================
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Basalt Launcher GUI"
+$form.Text = "Basalt Launcher GUI 1.2"
 $form.Size = New-Object System.Drawing.Size(700, 665)
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = "FixedDialog"
@@ -317,6 +317,14 @@ $chkLan.Size = New-Object System.Drawing.Size(310, 24)
 $chkLan.Checked = $false
 $form.Controls.Add($chkLan)
 
+$y += 32
+$chkPleIo = New-Object System.Windows.Forms.CheckBox
+$chkPleIo.Text = "PLE I/O en RAM (--ple-io ram)"
+$chkPleIo.Location = New-Object System.Drawing.Point(355, $y)
+$chkPleIo.Size = New-Object System.Drawing.Size(310, 24)
+$chkPleIo.Checked = $true
+$form.Controls.Add($chkPleIo)
+
 # ============================================================================
 # SECCION 6: VISTA PREVIA DEL COMANDO Y BOTONES DE ACCION
 # ============================================================================
@@ -430,7 +438,8 @@ function Save-Ini {
         ("vision={0}" -f $cmbVision.SelectedItem),
         ("port={0}" -f ([int]$numPort.Value)),
         ("fit_max_tokens={0}" -f ([int]$chkFit.Checked)),
-        ("lan_host={0}" -f ([int]$chkLan.Checked))
+        ("lan_host={0}" -f ([int]$chkLan.Checked)),
+        ("ple_io_ram={0}" -f ([int]$chkPleIo.Checked))
     )
     $lines | Set-Content -LiteralPath $target -Encoding UTF8
     return $target
@@ -488,13 +497,13 @@ function Load-Ini {
         $val = 0; if ([int]::TryParse($map["reasoning_budget"], [ref]$val)) { $numBudget.Value = [Math]::Max(0, [Math]::Min(1048576, $val)) }
     }
     if ($map.ContainsKey("temperature")) {
-        $d = 0.6; if ([decimal]::TryParse($map["temperature"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numTemp.Value = [Math]::Max(0, [Math]::Min(2, $d)) }
+        $d = 0.6; if ([decimal]::TryParse($map["temperature"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numTemp.Value = [Math]::Max(0d, [Math]::Min(2d, $d)) }
     }
     if ($map.ContainsKey("thinking_temperature")) {
-        $d = 0.6; if ([decimal]::TryParse($map["thinking_temperature"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numThinkTemp.Value = [Math]::Max(0, [Math]::Min(2, $d)) }
+        $d = 0.6; if ([decimal]::TryParse($map["thinking_temperature"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numThinkTemp.Value = [Math]::Max(0d, [Math]::Min(2d, $d)) }
     }
     if ($map.ContainsKey("top_p")) {
-        $d = 0.9; if ([decimal]::TryParse($map["top_p"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numTopP.Value = [Math]::Max(0.05, [Math]::Min(1, $d)) }
+        $d = 0.9; if ([decimal]::TryParse($map["top_p"], [System.Globalization.NumberStyles]::Any, $Inv, [ref]$d)) { $numTopP.Value = [Math]::Max(0.05d, [Math]::Min(1d, $d)) }
     }
     if ($map.ContainsKey("top_k")) {
         $val = 20; if ([int]::TryParse($map["top_k"], [ref]$val)) { $numTopK.Value = [Math]::Max(0, [Math]::Min(200, $val)) }
@@ -510,6 +519,9 @@ function Load-Ini {
     }
     if ($map.ContainsKey("lan_host")) {
         $chkLan.Checked = ($map["lan_host"] -eq "1" -or $map["lan_host"].ToLowerInvariant() -eq "true")
+    }
+    if ($map.ContainsKey("ple_io_ram")) {
+        $chkPleIo.Checked = ($map["ple_io_ram"] -eq "1" -or $map["ple_io_ram"].ToLowerInvariant() -eq "true")
     }
 }
 
@@ -536,6 +548,10 @@ function Build-CommandText {
     if ($cmbKv.SelectedItem -eq "int8") {
         $args += "--kv"
         $args += "int8"
+    }
+    if ($chkPleIo.Checked) {
+        $args += "--ple-io"
+        $args += "ram"
     }
     $args += "--reasoning-effort"
     $args += $cmbEffort.SelectedItem
@@ -658,7 +674,7 @@ $btnSaveIni.Add_Click({
 foreach ($c in @($txtExe, $txtModel, $txtCustomCtx)) { $c.Add_TextChanged({ On-SettingChanged }) }
 foreach ($c in @($cmbCtx, $cmbKv, $cmbEffort, $cmbVision)) { $c.Add_SelectedIndexChanged({ On-SettingChanged }) }
 foreach ($c in @($numBudget, $numTemp, $numThinkTemp, $numTopP, $numTopK, $numPort)) { $c.Add_ValueChanged({ On-SettingChanged }) }
-foreach ($c in @($chkFit, $chkLan)) { $c.Add_CheckedChanged({ On-SettingChanged }) }
+foreach ($c in @($chkFit, $chkLan, $chkPleIo)) { $c.Add_CheckedChanged({ On-SettingChanged }) }
 
 # --- 10.7 Copiar comando al portapapeles ---
 $btnCopy.Add_Click({
